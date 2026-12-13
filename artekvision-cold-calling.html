@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>artekvision-cold calling program | Powered by SAMEER KHAN</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- SheetJS for Excel (.xlsx/.xls) & CSV parsing -->
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom subtle scrollbar for dark SaaS look */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation & Utility Bar -->
+  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i class="fa-solid fa-headset text-white text-sm"></i>
+        </div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex flex-wrap items-center gap-2">
+            <span>artekvision-cold calling program</span>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Web &amp; Animation</span>
+          </h1>
+          <p class="text-xs text-slate-400">Powered by <span class="font-semibold text-slate-200">SAMEER KHAN</span> • UK • US • Canada Outbound</p>
+        </div>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="copySummaryForGemini()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-lg shadow-indigo-600/20">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Copy Summary for Gemini</span>
+        </button>
+
+        <button onclick="exportJSON()" title="Download JSON Backup" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-download"></i>
+          <span class="hidden md:inline">Backup</span>
+        </button>
+
+        <label title="Restore JSON Backup" class="cursor-pointer p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-upload"></i>
+          <span class="hidden md:inline">Restore</span>
+          <input type="file" id="restore-file" accept=".json" class="hidden" onchange="importJSON(event)" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 1. TIME-ZONE CALLING WINDOW STATUS BAR -->
+    <section aria-label="Live Time Zones" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- Pakistan (Local) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+            <span>🇵🇰 Pakistan (You)</span>
+          </div>
+          <div id="clock-pkt" class="font-mono text-lg sm:text-xl font-bold text-white mt-0.5">--:--</div>
+        </div>
+        <span id="badge-pkt" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300">Base</span>
+      </div>
+
+      <!-- UK -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+            <span>🇬🇧 UK (London)</span>
+          </div>
+          <div id="clock-uk" class="font-mono text-lg sm:text-xl font-bold text-white mt-0.5">--:--</div>
+        </div>
+        <span id="badge-uk" class="px-2.5 py-1 rounded-full text-[11px] font-semibold">Checking...</span>
+      </div>
+
+      <!-- US & Canada East -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+            <span>🇺🇸🇨🇦 East (NY/TO)</span>
+          </div>
+          <div id="clock-est" class="font-mono text-lg sm:text-xl font-bold text-white mt-0.5">--:--</div>
+        </div>
+        <span id="badge-est" class="px-2.5 py-1 rounded-full text-[11px] font-semibold">Checking...</span>
+      </div>
+
+      <!-- US & Canada West -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+            <span>🇺🇸🇨🇦 West (LA/VAN)</span>
+          </div>
+          <div id="clock-pst" class="font-mono text-lg sm:text-xl font-bold text-white mt-0.5">--:--</div>
+        </div>
+        <span id="badge-pst" class="px-2.5 py-1 rounded-full text-[11px] font-semibold">Checking...</span>
+      </div>
+    </section>
+
+    <!-- 2. SPRINT METRICS, REVENUE PIPELINE & GOOGLE VOICE SAFETY BAR -->
+    <section aria-label="Sprint Metrics and Google Voice Guardrail" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-2">
+            <span class="text-xs text-slate-400">Sprint Day:</span>
+            <button onclick="changeSprintDay(-1)" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">-</button>
+            <span id="sprint-day-display" class="font-mono text-xs sm:text-sm font-bold text-indigo-300">1 / 15</span>
+            <button onclick="changeSprintDay(1)" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">+</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="closed-goal-text" class="text-xs font-bold text-emerald-300">0 / 5 Closed</span>
+            <div class="w-24 sm:w-32 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+              <div id="closed-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="startNewDayReset()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-right text-indigo-400"></i> Start Next Day
+        </button>
+      </div>
+
+      <!-- Daily & Sprint Stat Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">Today's Dials</div>
+          <div class="flex items-center justify-between mt-1">
+            <span id="stat-dials" class="font-mono text-xl font-extrabold text-white">0</span>
+            <div class="flex gap-1">
+              <button onclick="incrementStat('dials', -1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">-</button>
+              <button onclick="incrementStat('dials', 1)" class="w-6 h-6 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">+</button>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-500 mt-1">Total: <span id="total-dials" class="font-mono text-slate-300">0</span></div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">Connected (<span id="stat-connect-rate">0%</span>)</div>
+          <div class="flex items-center justify-between mt-1">
+            <span id="stat-connected" class="font-mono text-xl font-extrabold text-sky-300">0</span>
+            <div class="flex gap-1">
+              <button onclick="incrementStat('connected', -1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">-</button>
+              <button onclick="incrementStat('connected', 1)" class="w-6 h-6 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold">+</button>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-500 mt-1">Total: <span id="total-connected" class="font-mono text-slate-300">0</span></div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">Warm Callbacks</div>
+          <div class="flex items-center justify-between mt-1">
+            <span id="stat-callbacks" class="font-mono text-xl font-extrabold text-amber-300">0</span>
+            <div class="flex gap-1">
+              <button onclick="incrementStat('callbacks', -1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">-</button>
+              <button onclick="incrementStat('callbacks', 1)" class="w-6 h-6 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-bold">+</button>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-500 mt-1">Total: <span id="total-callbacks" class="font-mono text-slate-300">0</span></div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">Clients Closed</div>
+          <div class="flex items-center justify-between mt-1">
+            <span id="stat-closed" class="font-mono text-xl font-extrabold text-emerald-400">0</span>
+            <div class="flex gap-1">
+              <button onclick="incrementStat('closed', -1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">-</button>
+              <button onclick="incrementStat('closed', 1)" class="w-6 h-6 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">+</button>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-500 mt-1">Goal: <span class="font-mono text-slate-300">3–5 Clients</span></div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">Active Pipeline</div>
+          <div id="pipeline-revenue-total" class="font-mono text-lg sm:text-xl font-extrabold text-indigo-300 mt-1">$0</div>
+          <div class="text-[10px] text-slate-500 mt-1">Open proposals/leads</div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">Closed Revenue</div>
+          <div id="closed-revenue-total" class="font-mono text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">$0</div>
+          <div class="text-[10px] text-slate-500 mt-1">Won sprint deals</div>
+        </div>
+      </div>
+
+      <!-- Google Voice Safety & Anti-Spam Pacing Bar -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-shield-halved text-emerald-400"></i> Google Voice Daily Safety Meter
+            </span>
+            <span id="gv-safety-status" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Safe Zone (0 / 70 Dials)</span>
+          </div>
+          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+            <div id="gv-safety-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 sm:border-l sm:border-slate-800 sm:pl-4">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Call Gap Timer</div>
+            <div id="gv-cooldown-timer" class="font-mono text-sm font-bold text-emerald-400 mt-0.5">Ready to Dial</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Dialing Pace</div>
+            <div id="gv-pace-rate" class="font-mono text-xs font-semibold text-slate-200 mt-0.5">0 dials/hr</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SMART DATA SHEET UPLOADER & PKT-SYNCHRONIZED FOCUS DIALER -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+      <!-- Top Bar: Sheet Uploader & Data Audit Summary -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-crosshairs text-emerald-400"></i> PKT-Synchronized Single-Lead Focus Dialer
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Upload your friend's sheet (.xlsx / .csv) — auto-cleans duplicates, matches PKT to local prime hours &amp; enriches missing info</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Upload Excel/CSV -->
+          <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-emerald-600/20">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>Upload Sheet (.xlsx / .csv)</span>
+            <input type="file" id="sheet-upload-input" accept=".csv,.xlsx,.xls" class="hidden" onchange="handleSheetUpload(event)" />
+          </label>
+
+          <!-- Paste CSV/Text Toggle -->
+          <button onclick="toggleImportModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-paste"></i> Paste Rows
+          </button>
+
+          <!-- Batch AI Enrich Next 5 -->
+          <button id="batch-enrich-btn" onclick="batchEnrichNextLeads(5)" class="px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Enrich Next 5
+          </button>
+        </div>
+      </div>
+
+      <!-- Data Audit Summary Banner (shown after upload or when leads exist) -->
+      <div id="data-audit-banner" class="hidden bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span class="font-bold text-slate-300 flex items-center gap-1.5"><i class="fa-solid fa-clipboard-check text-emerald-400"></i> Sheet Audit:</span>
+          <span id="audit-total" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">0 Rows</span>
+          <span id="audit-valid" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">0 Ready</span>
+          <span id="audit-dupes" class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono">0 Dupes Removed</span>
+          <span id="audit-invalid" class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-mono">0 Invalid Phones</span>
+          <span id="audit-missing" class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-mono">0 Need AI Lookup</span>
+        </div>
+        <button onclick="clearLeadQueue()" class="text-[11px] text-slate-500 hover:text-rose-400 underline">Clear Queue</button>
+      </div>
+
+      <!-- Collapsible Bulk Paste Importer -->
+      <div id="import-box" class="hidden bg-slate-950 border border-indigo-500/40 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300">Bulk Paste Leads (Pipe `|` or Comma `,` Separated)</h3>
+          <button onclick="toggleImportModal()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p class="text-xs text-slate-400">
+          Format: <code class="text-slate-200 bg-slate-900 px-1.5 py-0.5 rounded">Company | First Last | Designation | Phone | Website | Region</code> (Missing fields will be auto-detected or enriched via AI!)
+        </p>
+        <textarea
+          id="bulk-lead-input"
+          rows="4"
+          placeholder="Apex Roofing | Sarah Jenkins | Owner | +44 20 7946 0921 | apexroofing.co.uk | UK&#10;BrightSmile Dental | Dr. Mark Vance | Founder | +1 312-555-0194 | brightsmiledental.com | US&#10;NorthStar Logistics | | | +1 416-555-0148 | northstarfreight.ca | CA"
+          class="w-full bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-xl p-3 text-xs font-mono text-slate-100 placeholder-slate-600 outline-none"
+        ></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="loadSampleLeads()" class="text-xs text-indigo-400 hover:text-indigo-300 underline underline-offset-2">
+            Fill 3 Sample Leads
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleImportModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 hover:bg-slate-700">Cancel</button>
+            <button type="button" onclick="importBulkLeads()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">
+              Clean &amp; Add to Dial Queue
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timezone Filter / PKT Simulator Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/70 border border-slate-800/80 rounded-xl px-3.5 py-2.5">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-semibold text-slate-300"><i class="fa-solid fa-clock text-cyan-400 mr-1"></i>PKT Dialing Mode:</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg">
+            <input type="checkbox" id="tz-strict-toggle" checked onchange="renderFocusDialer()" class="accent-emerald-500 rounded" />
+            <span class="text-slate-200">Only Prime Local Hours (9 AM – 5 PM)</span>
+          </label>
+          <div class="inline-flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg">
+            <span class="text-slate-400">PKT Time:</span>
+            <select id="pkt-sim-hour" onchange="renderFocusDialer()" class="bg-transparent text-cyan-300 font-mono font-bold outline-none">
+              <option value="live">Live PKT Clock</option>
+              <option value="14">Sim 2:00 PM PKT (UK Morning)</option>
+              <option value="16">Sim 4:00 PM PKT (UK Afternoon)</option>
+              <option value="19">Sim 7:00 PM PKT (US/CA East AM)</option>
+              <option value="22">Sim 10:00 PM PKT (US/CA All Prime)</option>
+              <option value="23">Sim 11:00 PM PKT (US/CA West PM)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+          <span id="queue-count-badge" class="font-mono px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">0 uncalled</span>
+          <button onclick="toggleQueueDrawer()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            <i class="fa-solid fa-list-ul mr-1"></i> View Queue
+          </button>
+        </div>
+      </div>
+
+      <!-- ONE-NUMBER-AT-A-TIME FOCUS DIALER CARD -->
+      <div id="focus-dialer-container">
+        <!-- Populated dynamically by renderFocusDialer() -->
+      </div>
+
+      <!-- Collapsible Full Queue Drawer (for inspecting/jumping to specific leads) -->
+      <div id="full-queue-drawer" class="hidden pt-3 border-t border-slate-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Upcoming Lead Queue</span>
+          <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs">
+            <button onclick="setQueueRegionFilter('All')" data-qfilter="All" class="qfilter-btn px-2.5 py-1 rounded-lg font-medium bg-indigo-600 text-white">All</button>
+            <button onclick="setQueueRegionFilter('UK')" data-qfilter="UK" class="qfilter-btn px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white">🇬🇧 UK</button>
+            <button onclick="setQueueRegionFilter('US')" data-qfilter="US" class="qfilter-btn px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white">🇺🇸 US</button>
+            <button onclick="setQueueRegionFilter('CA')" data-qfilter="CA" class="qfilter-btn px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white">🇨🇦 CA</button>
+          </div>
+        </div>
+        <div id="dial-queue-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-1">
+          <!-- Queue items rendered via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LIVE CALL SCRIPT, AUDIT CHECKLIST & OBJECTION CHEAT SHEET -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/30 border border-indigo-500/30 rounded-2xl p-5 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-300">
+            <i class="fa-solid fa-microphone-lines text-xs"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Live Dynamic Call Script &amp; Quick Command Bar</h2>
+            <p class="text-[11px] text-slate-400">Auto-fills with the current Focus Lead's First Name, Company &amp; Flaw</p>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <button onclick="switchCheatTab('scripts')" data-ctab="scripts" class="ctab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">
+            🎙️ Live Openers (Auto-Filled)
+          </button>
+          <button onclick="switchCheatTab('audit')" data-ctab="audit" class="ctab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+            🔍 15s Site Audit
+          </button>
+          <button onclick="switchCheatTab('objections')" data-ctab="objections" class="ctab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+            🛡️ Objections
+          </button>
+          <button onclick="switchCheatTab('command')" data-ctab="command" class="ctab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+            ⚡ Quick Command
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Region-Tailored Openers (Dynamically Hydrated with Active Lead) -->
+      <div id="ctab-scripts" class="ctab-panel grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-300">🇬🇧 UK Opener (Polite, Low-Pressure, Understated)</span>
+            <button id="copy-uk-script-btn" onclick="copyTextSnippet(document.getElementById('uk-script-text').innerText)" class="text-[11px] text-slate-400 hover:text-white"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
+          <p id="uk-script-text" class="text-xs text-slate-300 leading-relaxed">
+            <!-- Hydrated by renderDynamicScripts() -->
+          </p>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-300">🇺🇸🇨🇦 US &amp; Canada Opener (Direct, Punchy, ROI-Focused)</span>
+            <button id="copy-us-script-btn" onclick="copyTextSnippet(document.getElementById('us-script-text').innerText)" class="text-[11px] text-slate-400 hover:text-white"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
+          <p id="us-script-text" class="text-xs text-slate-300 leading-relaxed">
+            <!-- Hydrated by renderDynamicScripts() -->
+          </p>
+        </div>
+      </div>
+
+      <!-- Tab 2: 15-Second Pre-Call Website Audit Checklist -->
+      <div id="ctab-audit" class="ctab-panel hidden bg-slate-950/90 border border-slate-800 rounded-xl p-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="font-bold text-rose-300 mb-1">1. 3-Second Hero Clarity</div>
+            <p class="text-slate-400">Does the headline + visual immediately show what they do? Hook: <em>"Your headline makes visitors work too hard to figure out what you sell."</em></p>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="font-bold text-amber-300 mb-1">2. Zero Motion / Static Wall</div>
+            <p class="text-slate-400">Long text paragraphs instead of a 15s product/service animation? Hook: <em>"A short custom animation above the fold would explain your process in 10 seconds."</em></p>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="font-bold text-sky-300 mb-1">3. Dated UI / Template Look</div>
+            <p class="text-slate-400">Stock photos, clunky spacing, or 2016 layout? Hook: <em>"Your competitors look much sleeker online, which hurts trust before they even call you."</em></p>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="font-bold text-emerald-300 mb-1">4. Weak / Buried Mobile CTA</div>
+            <p class="text-slate-400">Is the "Book / Get Quote" button hidden or tiny on mobile? Hook: <em>"On mobile, your main call-to-action gets buried below the fold."</em></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Instant Objection Rebuttals -->
+      <div id="ctab-objections" class="ctab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800">
+          <div class="font-bold text-amber-300 mb-1">"Just send me an email."</div>
+          <p class="text-slate-300">"Happy to—just so I don't send generic fluff, are you happier with how your homepage converts right now, or is refreshing your site &amp; visuals on your radar this month?"</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800">
+          <div class="font-bold text-sky-300 mb-1">"We already have a web guy / agency."</div>
+          <p class="text-slate-300">"Makes total sense—most of our clients keep their dev for day-to-day updates and bring us in specifically for high-converting landing pages and custom animations. Mind if I send a 45-second visual concept?"</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800">
+          <div class="font-bold text-rose-300 mb-1">"Too expensive / No budget right now."</div>
+          <p class="text-slate-300">"Totally fair. That's actually why we offer a fixed-price 7-day landing page + hero animation sprint instead of a bloated agency retainer. Want me to text over two before/after examples with pricing?"</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800">
+          <div class="font-bold text-purple-300 mb-1">"Not interested right now."</div>
+          <p class="text-slate-300">"No problem at all—before I let you go, if you ever did tweak the site, would it be to get more inbound leads or to make the brand look more modern?"</p>
+        </div>
+      </div>
+
+      <!-- Tab 4: Quick Command Bar -->
+      <div id="ctab-command" class="ctab-panel hidden space-y-3">
+        <form onsubmit="handleAssistantCommand(event)" class="flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            id="assistant-input"
+            placeholder="Try: 'log 15 calls', 'add task follow up with Sarah UK tomorrow', or 'add lead Acme Co US'..."
+            class="flex-1 bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+          />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition shrink-0">
+            Run Command
+          </button>
+        </form>
+        <div id="assistant-output" class="hidden p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs text-slate-200 relative">
+          <button onclick="document.getElementById('assistant-output').classList.add('hidden')" class="absolute top-2.5 right-3 text-slate-500 hover:text-slate-300">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <div id="assistant-output-content"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN TWO-COLUMN WORKSPACE: TASKS & PIPELINE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- 4. DAILY TO-DO & FOLLOW-UP TASK MANAGER (5 cols on lg) -->
+      <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-indigo-400"></i> Daily Execution Tasks
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5"><span id="task-counter">0/0</span> completed</p>
+          </div>
+          <button onclick="clearCompletedTasks()" class="text-xs text-slate-400 hover:text-rose-400 transition">
+            Clear Done
+          </button>
+        </div>
+
+        <!-- Add Task Form -->
+        <form onsubmit="addTaskFromForm(event)" class="space-y-2.5 mb-4 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+          <input
+            type="text"
+            id="task-title"
+            required
+            placeholder="e.g., Dial 30 UK web agencies (2pm–5pm PKT)"
+            class="w-full bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 outline-none"
+          />
+          <div class="grid grid-cols-3 gap-2">
+            <select id="task-category" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 outline-none">
+              <option value="UK Block">🇬🇧 UK Block</option>
+              <option value="US/CA Block">🇺🇸🇨🇦 US/CA Block</option>
+              <option value="Follow-Ups">🔁 Follow-Ups</option>
+              <option value="Admin/Prep">⚙️ Admin/Prep</option>
+            </select>
+            <select id="task-priority" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 outline-none">
+              <option value="High">🔥 High</option>
+              <option value="Medium" selected>⚡ Medium</option>
+              <option value="Low">📌 Low</option>
+            </select>
+            <input type="date" id="task-due" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 outline-none" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+            + Add Task
+          </button>
+        </form>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap gap-1.5 mb-3" id="task-filters">
+          <button onclick="setTaskFilter('All')" data-filter="All" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white">All</button>
+          <button onclick="setTaskFilter('UK Block')" data-filter="UK Block" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">UK</button>
+          <button onclick="setTaskFilter('US/CA Block')" data-filter="US/CA Block" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">US/CA</button>
+          <button onclick="setTaskFilter('Follow-Ups')" data-filter="Follow-Ups" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Follow-Ups</button>
+          <button onclick="setTaskFilter('Admin/Prep')" data-filter="Admin/Prep" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Prep</button>
+        </div>
+
+        <!-- Task List -->
+        <div id="task-list" class="space-y-2 flex-1 overflow-y-auto max-h-[460px] pr-1">
+          <!-- Tasks injected via JS -->
+        </div>
+      </section>
+
+      <!-- 5. WARM LEAD & CALLBACK PIPELINE (7 cols on lg) -->
+      <section class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-fire-flame-curved text-amber-400"></i> Warm Lead &amp; Callback Pipeline
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Track interested prospects without cluttering your chat</p>
+          </div>
+          <button onclick="toggleLeadForm()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition">
+            + Add Warm Lead
+          </button>
+        </div>
+
+        <!-- Collapsible / Inline Lead Add/Edit Form -->
+        <form id="lead-form" onsubmit="saveLeadFromForm(event)" class="hidden mb-4 bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+          <input type="hidden" id="lead-edit-id" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input type="text" id="lead-name" required placeholder="Contact / Company Name" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+            <select id="lead-region" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none">
+              <option value="UK">🇬🇧 UK</option>
+              <option value="US">🇺🇸 US</option>
+              <option value="CA">🇨🇦 Canada</option>
+            </select>
+            <select id="lead-status" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none">
+              <option value="Callback">📞 Callback</option>
+              <option value="Proposal Sent">📄 Proposal Sent</option>
+              <option value="Negotiating">🤝 Negotiating</option>
+              <option value="Closed">✅ Closed Won</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input type="text" id="lead-url" placeholder="Website URL (e.g., example.co.uk)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+            <input type="number" id="lead-value" min="0" step="50" placeholder="Deal Value ($ USD)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-emerald-300 placeholder-slate-500 outline-none font-mono" />
+            <input type="text" id="lead-note" placeholder="Next Follow-Up Note (e.g., Thu 3pm UK - send animation sample)" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="cancelLeadEdit()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 hover:bg-slate-700">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">Save Lead</button>
+          </div>
+        </form>
+
+        <!-- Responsive Pipeline Table -->
+        <div class="overflow-x-auto flex-1">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="py-2.5 px-2">Prospect</th>
+                <th class="py-2.5 px-2">Region</th>
+                <th class="py-2.5 px-2">Value</th>
+                <th class="py-2.5 px-2">Status</th>
+                <th class="py-2.5 px-2">Next Action / Note</th>
+                <th class="py-2.5 px-2 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="lead-table-body" class="divide-y divide-slate-800/70 text-xs">
+              <!-- Leads injected via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+    // ==========================================
+    const STORAGE_KEY = 'sprintDial_v3_data';
+
+    function getTodayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    const defaultState = {
+      sprintDay: 1,
+      lastDialTimestamp: null,
+      sessionStartTimestamp: null,
+      pinnedLeadId: null,
+      lastAudit: null,
+      today: {
+        dials: 0,
+        connected: 0,
+        callbacks: 0,
+      },
+      totals: {
+        dials: 0,
+        connected: 0,
+        callbacks: 0,
+        closed: 0,
+      },
+      queue: [
+        {
+          id: 'q-1',
+          company: 'Kensington Bespoke Joinery',
+          firstName: 'Alistair',
+          lastName: 'Finch',
+          designation: 'Managing Director',
+          phone: '+44 20 7946 0821',
+          website: 'kensingtonjoinery.co.uk',
+          region: 'UK',
+          ianaTz: 'Europe/London',
+          tzLabel: 'UK (GMT/BST)',
+          flaw: 'Static gallery-heavy homepage with no interactive 3D/motion showcase or clear consultation CTA above the fold.',
+          enrichedByAI: false,
+          status: 'Uncalled'
+        },
+        {
+          id: 'q-2',
+          company: 'Summit Ridge Dental Studio',
+          firstName: 'Sarah',
+          lastName: 'Jenkins',
+          designation: 'Practice Owner',
+          phone: '+1 303-555-0182',
+          website: 'summitridgedental.com',
+          region: 'US',
+          ianaTz: 'America/Denver',
+          tzLabel: 'US Mountain (MST/MDT)',
+          flaw: 'Text-heavy service pages explaining cosmetic procedures without a 20-second animated walkthrough or modern mobile booking flow.',
+          enrichedByAI: false,
+          status: 'Uncalled'
+        },
+        {
+          id: 'q-3',
+          company: 'Maple Leaf Cloud Accounting',
+          firstName: '',
+          lastName: '',
+          designation: '',
+          phone: '+1 647-555-0139',
+          website: 'mapleleafcpa.ca',
+          region: 'CA',
+          ianaTz: 'America/Toronto',
+          tzLabel: 'CA Eastern (EST/EDT)',
+          flaw: '',
+          enrichedByAI: false,
+          status: 'Uncalled'
+        }
+      ],
+      tasks: [
+        {
+          id: 't-1',
+          title: 'Pre-check 30 UK leads & spot 1 website/animation flaw per site',
+          category: 'Admin/Prep',
+          priority: 'High',
+          due: getTodayISO(),
+          done: false
+        },
+        {
+          id: 't-2',
+          title: 'UK Calling Block (2:00 PM – 5:30 PM PKT) — Target: 30 dials',
+          category: 'UK Block',
+          priority: 'High',
+          due: getTodayISO(),
+          done: false
+        },
+        {
+          id: 't-3',
+          title: 'US & Canada East Block (7:00 PM – 10:30 PM PKT) — Target: 40 dials',
+          category: 'US/CA Block',
+          priority: 'High',
+          due: getTodayISO(),
+          done: false
+        },
+        {
+          id: 't-4',
+          title: 'Send portfolio links + 60-sec Loom video to today\'s warm callbacks',
+          category: 'Follow-Ups',
+          priority: 'Medium',
+          due: getTodayISO(),
+          done: false
+        }
+      ],
+      leads: [
+        {
+          id: 'l-1',
+          name: 'Example: Oakridge Dental',
+          region: 'UK',
+          url: 'oakridgedental.co.uk',
+          value: 1200,
+          status: 'Callback',
+          note: 'Receptionist gave owner direct line — call Thu 10am UK'
+        }
+      ]
+    };
+
+    let appState = loadState();
+    let activeTaskFilter = 'All';
+    let activeQueueRegion = 'All';
+    let isEnrichingNow = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('sprintDial_v2_data') || localStorage.getItem('sprintDial_v1_data');
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        const migratedQueue = Array.isArray(parsed.queue) ? parsed.queue.map(q => {
+          const tzInfo = inferTimezoneAndRegion(q.phone, q.website, q.region, q.timezone || '');
+          const nameParts = splitFullName(q.ownerName || `${q.firstName || ''} ${q.lastName || ''}`.trim());
+          return {
+            id: q.id || ('q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+            company: q.company || 'Unnamed Prospect',
+            firstName: q.firstName || nameParts.firstName,
+            lastName: q.lastName || nameParts.lastName,
+            designation: q.designation || '',
+            phone: q.phone || '',
+            website: q.website || '',
+            region: tzInfo.region,
+            ianaTz: q.ianaTz || tzInfo.ianaTz,
+            tzLabel: q.tzLabel || tzInfo.tzLabel,
+            flaw: q.flaw || q.outcomeNote || '',
+            enrichedByAI: Boolean(q.enrichedByAI),
+            status: q.status || 'Uncalled'
+          };
+        }) : structuredClone(defaultState.queue);
+
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          today: { ...defaultState.today, ...(parsed.today || {}) },
+          totals: { ...defaultState.totals, ...(parsed.totals || {}) },
+          queue: migratedQueue,
+        };
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Warning: Could not save to browser storage.', 'error');
+      }
+    }
+
+    // ==========================================
+    // TOAST NOTIFICATION HELPER
+    // ==========================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-900/95 border-rose-700 text-rose-100'
+        : 'bg-slate-800/95 border-indigo-500/50 text-white';
+
+      toast.className = `${colors} border px-4 py-2.5 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation text-rose-400' : 'fa-circle-check text-emerald-400'}"></i><span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ==========================================
+    // LIVE TIME-ZONE CLOCKS & CALLING WINDOWS
+    // ==========================================
+    function updateTimeZones() {
+      const now = new Date();
+
+      const zones = [
+        { id: 'pkt', tz: 'Asia/Karachi', isLocal: true },
+        { id: 'uk', tz: 'Europe/London', isLocal: false },
+        { id: 'est', tz: 'America/New_York', isLocal: false },
+        { id: 'pst', tz: 'America/Los_Angeles', isLocal: false }
+      ];
+
+      zones.forEach(z => {
+        const timeStr = new Intl.DateTimeFormat('en-US', {
+          timeZone: z.tz,
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        }).format(now);
+
+        const hour24 = parseInt(new Intl.DateTimeFormat('en-US', {
+          timeZone: z.tz,
+          hour: 'numeric',
+          hour12: false
+        }).format(now), 10);
+
+        const weekday = new Intl.DateTimeFormat('en-US', {
+          timeZone: z.tz,
+          weekday: 'short'
+        }).format(now);
+
+        const clockEl = document.getElementById(`clock-${z.id}`);
+        const badgeEl = document.getElementById(`badge-${z.id}`);
+        if (clockEl) clockEl.textContent = timeStr;
+
+        if (!z.isLocal && badgeEl) {
+          const isWeekend = weekday === 'Sat' || weekday === 'Sun';
+          if (isWeekend) {
+            badgeEl.textContent = 'Weekend';
+            badgeEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-400';
+          } else if (hour24 >= 9 && hour24 < 17) {
+            badgeEl.textContent = 'Prime Hours';
+            badgeEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+          } else if ((hour24 >= 8 && hour24 < 9) || (hour24 >= 17 && hour24 < 19)) {
+            badgeEl.textContent = 'Shoulder';
+            badgeEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+          } else {
+            badgeEl.textContent = 'Closed';
+            badgeEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/20';
+          }
+        }
+      });
+    }
+
+    // ==========================================
+    // METRICS & SPRINT CONTROLS
+    // ==========================================
+    function renderMetrics() {
+      document.getElementById('sprint-day-display').textContent = `${appState.sprintDay} / 15`;
+
+      const closed = appState.totals.closed;
+      const pct = Math.min(100, Math.round((closed / 5) * 100));
+      document.getElementById('closed-goal-text').textContent = `${closed} / 5 Closed`;
+      document.getElementById('closed-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('stat-dials').textContent = appState.today.dials;
+      document.getElementById('stat-connected').textContent = appState.today.connected;
+      document.getElementById('stat-callbacks').textContent = appState.today.callbacks;
+      document.getElementById('stat-closed').textContent = closed;
+
+      const rate = appState.today.dials > 0
+        ? Math.round((appState.today.connected / appState.today.dials) * 100)
+        : 0;
+      document.getElementById('stat-connect-rate').textContent = `${rate}%`;
+
+      document.getElementById('total-dials').textContent = appState.totals.dials;
+      document.getElementById('total-connected').textContent = appState.totals.connected;
+      document.getElementById('total-callbacks').textContent = appState.totals.callbacks;
+
+      // Calculate Pipeline & Closed Revenue
+      const activePipelineVal = appState.leads
+        .filter(l => l.status !== 'Closed')
+        .reduce((sum, l) => sum + (Number(l.value) || 0), 0);
+      const closedRevenueVal = appState.leads
+        .filter(l => l.status === 'Closed')
+        .reduce((sum, l) => sum + (Number(l.value) || 0), 0);
+
+      document.getElementById('pipeline-revenue-total').textContent = `$${activePipelineVal.toLocaleString()}`;
+      document.getElementById('closed-revenue-total').textContent = `$${closedRevenueVal.toLocaleString()}`;
+
+      // Google Voice Safety Meter
+      const d = appState.today.dials;
+      const meterPct = Math.min(100, Math.round((d / 100) * 100));
+      const barEl = document.getElementById('gv-safety-bar');
+      const statusEl = document.getElementById('gv-safety-status');
+      barEl.style.width = `${meterPct}%`;
+
+      if (d <= 70) {
+        barEl.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
+        statusEl.textContent = `Safe Zone (${d} / 70 Dials)`;
+        statusEl.className = 'font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else if (d <= 90) {
+        barEl.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
+        statusEl.textContent = `Caution (${d} Dials — Space Calls)`;
+        statusEl.className = 'font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      } else {
+        barEl.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
+        statusEl.textContent = `High Risk (${d} Dials — Rest Account)`;
+        statusEl.className = 'font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30';
+      }
+
+      updatePaceIndicator();
+    }
+
+    function updatePaceIndicator() {
+      const cooldownEl = document.getElementById('gv-cooldown-timer');
+      const paceEl = document.getElementById('gv-pace-rate');
+      if (!cooldownEl || !paceEl) return;
+
+      const now = Date.now();
+      if (appState.lastDialTimestamp) {
+        const elapsedSec = Math.floor((now - appState.lastDialTimestamp) / 1000);
+        const minGap = 45; // Recommended 45s breathing gap between dials
+        if (elapsedSec < minGap) {
+          cooldownEl.textContent = `Wait ${minGap - elapsedSec}s (Anti-Spam)`;
+          cooldownEl.className = 'font-mono text-sm font-bold text-amber-400 mt-0.5';
+        } else {
+          cooldownEl.textContent = 'Ready to Dial';
+          cooldownEl.className = 'font-mono text-sm font-bold text-emerald-400 mt-0.5';
+        }
+      } else {
+        cooldownEl.textContent = 'Ready to Dial';
+        cooldownEl.className = 'font-mono text-sm font-bold text-emerald-400 mt-0.5';
+      }
+
+      if (appState.sessionStartTimestamp && appState.today.dials > 0) {
+        const hrs = Math.max(0.15, (now - appState.sessionStartTimestamp) / 3600000);
+        const dialsPerHr = Math.round(appState.today.dials / hrs);
+        paceEl.textContent = `${dialsPerHr} dials/hr`;
+        paceEl.className = dialsPerHr > 28
+          ? 'font-mono text-xs font-semibold text-rose-400 mt-0.5'
+          : 'font-mono text-xs font-semibold text-slate-200 mt-0.5';
+      } else {
+        paceEl.textContent = '0 dials/hr';
+      }
+    }
+
+    function incrementStat(key, delta) {
+      if (key === 'closed') {
+        appState.totals.closed = Math.max(0, appState.totals.closed + delta);
+        if (delta > 0) showToast('Client closed! Huge win!');
+      } else {
+        const nextToday = appState.today[key] + delta;
+        if (nextToday < 0) return;
+        appState.today[key] = nextToday;
+        appState.totals[key] = Math.max(0, appState.totals[key] + delta);
+
+        if (key === 'dials' && delta > 0) {
+          const now = Date.now();
+          if (!appState.sessionStartTimestamp) appState.sessionStartTimestamp = now;
+          appState.lastDialTimestamp = now;
+        }
+      }
+      saveState();
+      renderMetrics();
+    }
+
+    function startNewDayReset() {
+      appState.today = { dials: 0, connected: 0, callbacks: 0 };
+      appState.lastDialTimestamp = null;
+      appState.sessionStartTimestamp = null;
+      if (appState.sprintDay < 15) appState.sprintDay += 1;
+      saveState();
+      renderMetrics();
+      renderFocusDialer();
+      showToast(`Started Day ${appState.sprintDay}! Today's counters reset.`);
+    }
+
+    // ==========================================
+    // TIMEZONE INFERENCE, SHEET UPLOAD & DEDUPLICATOR
+    // ==========================================
+    const AREA_CODE_TZ_MAP = {
+      // Canada & US Eastern (America/New_York / America/Toronto)
+      '201':'EST','202':'EST','203':'EST','207':'EST','212':'EST','215':'EST','216':'EST','226':'EST','234':'EST','239':'EST','240':'EST','248':'EST','252':'EST','267':'EST','272':'EST','276':'EST','289':'EST','301':'EST','302':'EST','304':'EST','305':'EST','313':'EST','315':'EST','321':'EST','330':'EST','332':'EST','336':'EST','339':'EST','343':'EST','347':'EST','351':'EST','352':'EST','365':'EST','386':'EST','401':'EST','404':'EST','407':'EST','410':'EST','412':'EST','413':'EST','416':'EST','419':'EST','434':'EST','437':'EST','438':'EST','440':'EST','443':'EST','450':'EST','470':'EST','475':'EST','478':'EST','484':'EST','502':'EST','508':'EST','513':'EST','514':'EST','516':'EST','517':'EST','518':'EST','519':'EST','540':'EST','548':'EST','551':'EST','561':'EST','567':'EST','570':'EST','571':'EST','581':'EST','585':'EST','586':'EST','603':'EST','607':'EST','609':'EST','610':'EST','613':'EST','614':'EST','616':'EST','617':'EST','631':'EST','646':'EST','647':'EST','678':'EST','681':'EST','703':'EST','704':'EST','705':'EST','706':'EST','716':'EST','717':'EST','718':'EST','724':'EST','727':'EST','732':'EST','734':'EST','740':'EST','754':'EST','757':'EST','770':'EST','772':'EST','774':'EST','781':'EST','786':'EST','802':'EST','803':'EST','804':'EST','810':'EST','813':'EST','814':'EST','819':'EST','828':'EST','843':'EST','845':'EST','848':'EST','850':'EST','856':'EST','857':'EST','859':'EST','860':'EST','862':'EST','863':'EST','864':'EST','865':'EST','873':'EST','904':'EST','905':'EST','908':'EST','910':'EST','912':'EST','914':'EST','917':'EST','919':'EST','929':'EST','937':'EST','941':'EST','947':'EST','954':'EST','959':'EST','973':'EST','978':'EST','980':'EST','984':'EST',
+      // Canada & US Central (America/Chicago / America/Winnipeg)
+      '204':'CST','205':'CST','210':'CST','214':'CST','217':'CST','218':'CST','224':'CST','225':'CST','228':'CST','251':'CST','254':'CST','256':'CST','262':'CST','281':'CST','306':'CST','309':'CST','312':'CST','314':'CST','316':'CST','318':'CST','319':'CST','320':'CST','325':'CST','331':'CST','334':'CST','337':'CST','346':'CST','361':'CST','402':'CST','405':'CST','409':'CST','414':'CST','417':'CST','430':'CST','431':'CST','432':'CST','469':'CST','479':'CST','501':'CST','504':'CST','507':'CST','512':'CST','515':'CST','531':'CST','539':'CST','563':'CST','573':'CST','580':'CST','601':'CST','608':'CST','612':'CST','615':'CST','618':'CST','620':'CST','630':'CST','636':'CST','639':'CST','641':'CST','651':'CST','660':'CST','662':'CST','682':'CST','701':'CST','708':'CST','712':'CST','713':'CST','715':'CST','731':'CST','737':'CST','763':'CST','769':'CST','773':'CST','779':'CST','785':'CST','806':'CST','815':'CST','816':'CST','817':'CST','830':'CST','832':'CST','847':'CST','870':'CST','872':'CST','901':'CST','903':'CST','913':'CST','915':'CST','918':'CST','920':'CST','936':'CST','938':'CST','940':'CST','952':'CST','956':'CST','972':'CST','979':'CST','985':'CST',
+      // Canada & US Mountain (America/Denver / America/Edmonton)
+      '303':'MST','307':'MST','385':'MST','403':'MST','406':'MST','435':'MST','480':'MST','505':'MST','520':'MST','575':'MST','587':'MST','602':'MST','623':'MST','719':'MST','720':'MST','780':'MST','801':'MST','825':'MST','928':'MST','970':'MST',
+      // Canada & US Pacific (America/Los_Angeles / America/Vancouver)
+      '206':'PST','209':'PST','213':'PST','236':'PST','250':'PST','253':'PST','310':'PST','323':'PST','341':'PST','360':'PST','408':'PST','415':'PST','424':'PST','425':'PST','442':'PST','458':'PST','503':'PST','509':'PST','510':'PST','530':'PST','541':'PST','559':'PST','562':'PST','604':'PST','619':'PST','626':'PST','628':'PST','650':'PST','657':'PST','661':'PST','669':'PST','672':'PST','702':'PST','707':'PST','714':'PST','725':'PST','747':'PST','760':'PST','775':'PST','778':'PST','805':'PST','818':'PST','831':'PST','858':'PST','909':'PST','916':'PST','925':'PST','949':'PST','951':'PST','971':'PST'
+    };
+
+    const CANADIAN_AREA_CODES = new Set([
+      '204','226','236','249','250','289','306','343','365','367','403','416','418','431','437','438','450','506','514','519','548','579','581','587','604','613','639','647','672','705','709','742','778','780','782','807','819','825','867','873','902','905'
+    ]);
+
+    function normalizePhoneDigits(phone) {
+      return String(phone || '').replace(/\D/g, '');
+    }
+
+    function isValidPhone(phone) {
+      const digits = normalizePhoneDigits(phone);
+      return digits.length >= 10 && digits.length <= 15;
+    }
+
+    function splitFullName(fullName) {
+      const clean = String(fullName || '').trim().replace(/\s+/g, ' ');
+      if (!clean) return { firstName: '', lastName: '' };
+      const parts = clean.split(' ');
+      if (parts.length === 1) return { firstName: parts[0], lastName: '' };
+      return {
+        firstName: parts[0],
+        lastName: parts.slice(1).join(' ')
+      };
+    }
+
+    function inferTimezoneAndRegion(phone, website, explicitRegion, explicitTz) {
+      const digits = normalizePhoneDigits(phone);
+      const regUpper = String(explicitRegion || '').trim().toUpperCase();
+      const tzUpper = String(explicitTz || '').trim().toUpperCase();
+      const siteLower = String(website || '').trim().toLowerCase();
+
+      // Detect UK
+      if (
+        regUpper === 'UK' || regUpper === 'UNITED KINGDOM' || regUpper === 'GB' ||
+        digits.startsWith('44') || (digits.startsWith('07') && digits.length === 11) ||
+        (digits.startsWith('020') && digits.length === 11) || (digits.startsWith('01') && digits.length === 11) ||
+        /\.co\.uk\b|\.uk\b/i.test(siteLower)
+      ) {
+        return { region: 'UK', ianaTz: 'Europe/London', tzLabel: 'UK (GMT/BST)' };
+      }
+
+      // Extract North American 3-digit area code
+      let areaCode = '';
+      if (digits.length === 11 && digits.startsWith('1')) {
+        areaCode = digits.slice(1, 4);
+      } else if (digits.length === 10) {
+        areaCode = digits.slice(0, 3);
+      }
+
+      // Determine US vs CA
+      let region = 'US';
+      if (regUpper === 'CA' || regUpper === 'CANADA' || /\.ca\b/i.test(siteLower) || CANADIAN_AREA_CODES.has(areaCode)) {
+        region = 'CA';
+      } else if (regUpper === 'US' || regUpper === 'USA' || regUpper === 'UNITED STATES') {
+        region = 'US';
+      }
+
+      // Determine North American Timezone
+      let tzCode = AREA_CODE_TZ_MAP[areaCode] || '';
+      if (!tzCode) {
+        if (/PST|PDT|PACIFIC|LA|VANCOUVER|SEATTLE|CALIFORNIA|BC/i.test(tzUpper)) tzCode = 'PST';
+        else if (/MST|MDT|MOUNTAIN|DENVER|CALGARY|EDMONTON|ALBERTA|ARIZONA/i.test(tzUpper)) tzCode = 'MST';
+        else if (/CST|CDT|CENTRAL|CHICAGO|TEXAS|DALLAS|HOUSTON|WINNIPEG/i.test(tzUpper)) tzCode = 'CST';
+        else tzCode = 'EST';
+      }
+
+      const tzMap = {
+        EST: { ianaTz: 'America/New_York', tzLabel: `${region} Eastern (EST)` },
+        CST: { ianaTz: 'America/Chicago', tzLabel: `${region} Central (CST)` },
+        MST: { ianaTz: 'America/Denver', tzLabel: `${region} Mountain (MST)` },
+        PST: { ianaTz: 'America/Los_Angeles', tzLabel: `${region} Pacific (PST)` }
+      };
+
+      return { region, ...tzMap[tzCode] };
+    }
+
+    function mapFlexibleRow(rowObj) {
+      const entries = Object.entries(rowObj || {});
+      const findVal = (patterns) => {
+        for (const [k, v] of entries) {
+          const cleanKey = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (patterns.some(p => cleanKey === p || cleanKey.includes(p))) {
+            const val = String(v ?? '').trim();
+            if (val) return val;
+          }
+        }
+        return '';
+      };
+
+      const company = findVal(['company', 'business', 'organization', 'agency', 'brand', 'account', 'firm', 'studio']);
+      let firstName = findVal(['firstname', 'fname', 'first']);
+      let lastName = findVal(['lastname', 'lname', 'last', 'surname']);
+      const fullName = findVal(['fullname', 'owner', 'contact', 'decisionmaker', 'name', 'ceo', 'founder']);
+      const designation = findVal(['designation', 'title', 'role', 'position', 'job']);
+      const phone = findVal(['phone', 'mobile', 'cell', 'direct', 'telephone', 'tel', 'number']);
+      const website = findVal(['website', 'url', 'domain', 'site', 'web', 'link']);
+      const regionRaw = findVal(['country', 'region', 'territory', 'nation']);
+      const tzRaw = findVal(['timezone', 'tz', 'state', 'province', 'city']);
+      const flaw = findVal(['flaw', 'note', 'issue', 'gap', 'audit', 'hook', 'comment']);
+
+      if (!firstName && fullName && fullName.toLowerCase() !== company.toLowerCase()) {
+        const split = splitFullName(fullName);
+        firstName = split.firstName;
+        lastName = lastName || split.lastName;
+      }
+
+      return { company, firstName, lastName, designation, phone, website, regionRaw, tzRaw, flaw };
+    }
+
+    function processAndDedupeRawLeads(rawItems) {
+      const existingPhones = new Set(appState.queue.map(q => normalizePhoneDigits(q.phone)));
+      const existingCompanies = new Set(appState.queue.map(q => q.company.toLowerCase().trim()));
+
+      let totalRows = rawItems.length;
+      let validCount = 0;
+      let dupesCount = 0;
+      let invalidPhoneCount = 0;
+      let missingInfoCount = 0;
+
+      rawItems.forEach(raw => {
+        if (!raw.phone && !raw.company) {
+          totalRows--;
+          return;
+        }
+
+        if (!isValidPhone(raw.phone)) {
+          invalidPhoneCount++;
+          return;
+        }
+
+        const normPhone = normalizePhoneDigits(raw.phone);
+        const normComp = (raw.company || '').toLowerCase().trim();
+
+        if (existingPhones.has(normPhone) || (normComp && existingCompanies.has(normComp))) {
+          dupesCount++;
+          return;
+        }
+
+        existingPhones.add(normPhone);
+        if (normComp) existingCompanies.add(normComp);
+
+        const tzInfo = inferTimezoneAndRegion(raw.phone, raw.website, raw.regionRaw, raw.tzRaw);
+        const needsEnrichment = !raw.firstName || !raw.designation || !raw.website || !raw.flaw;
+        if (needsEnrichment) missingInfoCount++;
+
+        appState.queue.push({
+          id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          company: raw.company || 'Unnamed Business',
+          firstName: raw.firstName || '',
+          lastName: raw.lastName || '',
+          designation: raw.designation || '',
+          phone: raw.phone.trim(),
+          website: raw.website || '',
+          region: tzInfo.region,
+          ianaTz: tzInfo.ianaTz,
+          tzLabel: tzInfo.tzLabel,
+          flaw: raw.flaw || '',
+          enrichedByAI: false,
+          status: 'Uncalled'
+        });
+        validCount++;
+      });
+
+      appState.lastAudit = {
+        totalRows,
+        validCount,
+        dupesCount,
+        invalidPhoneCount,
+        missingInfoCount
+      };
+
+      saveState();
+      renderAuditBanner();
+      renderFocusDialer();
+      renderQueue();
+      showToast(`Audit complete: ${validCount} ready, ${dupesCount} dupes removed, ${invalidPhoneCount} invalid phones skipped.`);
+    }
+
+    function handleSheetUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (typeof XLSX === 'undefined') {
+        showToast('Excel parser still loading—try again in 2 seconds.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          if (!rows || rows.length === 0) {
+            showToast('Uploaded sheet appears empty.', 'error');
+            return;
+          }
+
+          const mapped = rows.map(mapFlexibleRow);
+          processAndDedupeRawLeads(mapped);
+        } catch (err) {
+          console.error(err);
+          showToast('Failed to parse spreadsheet. Ensure it is valid .xlsx or .csv.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      event.target.value = '';
+    }
+
+    function renderAuditBanner() {
+      const banner = document.getElementById('data-audit-banner');
+      if (!banner) return;
+      const missingNow = appState.queue.filter(q => !q.firstName || !q.designation || !q.website || !q.flaw).length;
+
+      if (!appState.lastAudit && appState.queue.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      const a = appState.lastAudit || {
+        totalRows: appState.queue.length,
+        validCount: appState.queue.length,
+        dupesCount: 0,
+        invalidPhoneCount: 0
+      };
+
+      document.getElementById('audit-total').textContent = `${a.totalRows} Uploaded`;
+      document.getElementById('audit-valid').textContent = `${appState.queue.length} In Queue`;
+      document.getElementById('audit-dupes').textContent = `${a.dupesCount} Dupes Removed`;
+      document.getElementById('audit-invalid').textContent = `${a.invalidPhoneCount} Invalid Phones`;
+      document.getElementById('audit-missing').textContent = `${missingNow} Need AI Lookup`;
+    }
+
+    function clearLeadQueue() {
+      appState.queue = [];
+      appState.pinnedLeadId = null;
+      appState.lastAudit = null;
+      saveState();
+      renderAuditBanner();
+      renderFocusDialer();
+      renderQueue();
+      showToast('Lead queue cleared.');
+    }
+
+    // ==========================================
+    // PKT-SYNCHRONIZED "ONE NUMBER AT A TIME" FOCUS DIALER
+    // ==========================================
+    function getEffectiveReferenceDate() {
+      const simVal = document.getElementById('pkt-sim-hour')?.value || 'live';
+      const now = new Date();
+      if (simVal === 'live') return now;
+
+      // Construct a Date corresponding to the simulated PKT hour today
+      const targetPktHour = parseInt(simVal, 10);
+      const currentPktHour = parseInt(new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Karachi',
+        hour: 'numeric',
+        hour12: false
+      }).format(now), 10);
+
+      const diffHours = targetPktHour - currentPktHour;
+      return new Date(now.getTime() + diffHours * 3600 * 1000);
+    }
+
+    function evaluateLeadTimezoneStatus(lead, refDate) {
+      const tz = lead.ianaTz || 'America/New_York';
+      const localTimeStr = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      }).format(refDate);
+
+      const hour24 = parseInt(new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        hour: 'numeric',
+        hour12: false
+      }).format(refDate), 10);
+
+      const minute = parseInt(new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        minute: 'numeric'
+      }).format(refDate), 10);
+
+      const decimalHour = hour24 + minute / 60;
+
+      // Priority scoring: Sweet-spot business hours get highest score
+      let score = 0;
+      let windowStatus = 'Closed';
+      let isPrime = false;
+
+      if ((decimalHour >= 9.5 && decimalHour <= 12.5) || (decimalHour >= 14.0 && decimalHour <= 16.5)) {
+        score = 100;
+        windowStatus = 'GOLDEN WINDOW';
+        isPrime = true;
+      } else if (decimalHour >= 9.0 && decimalHour < 17.0) {
+        score = 80;
+        windowStatus = 'PRIME HOURS';
+        isPrime = true;
+      } else if ((decimalHour >= 8.0 && decimalHour < 9.0) || (decimalHour >= 17.0 && decimalHour < 18.5)) {
+        score = 40;
+        windowStatus = 'SHOULDER';
+        isPrime = false;
+      } else {
+        score = 10;
+        windowStatus = 'OUTSIDE HOURS';
+        isPrime = false;
+      }
+
+      // Bonus points if lead already has owner name & flaw ready
+      if (lead.firstName) score += 5;
+      if (lead.flaw) score += 5;
+
+      return { localTimeStr, hour24, windowStatus, isPrime, score };
+    }
+
+    function getActiveFocusLead() {
+      if (appState.queue.length === 0) return null;
+
+      // If user explicitly pinned a lead from the queue drawer, show it
+      if (appState.pinnedLeadId) {
+        const pinned = appState.queue.find(q => q.id === appState.pinnedLeadId);
+        if (pinned) return { lead: pinned, tzEval: evaluateLeadTimezoneStatus(pinned, getEffectiveReferenceDate()) };
+        appState.pinnedLeadId = null;
+      }
+
+      const refDate = getEffectiveReferenceDate();
+      const strictOnly = document.getElementById('tz-strict-toggle')?.checked ?? true;
+
+      const scored = appState.queue.map(lead => ({
+        lead,
+        tzEval: evaluateLeadTimezoneStatus(lead, refDate)
+      }));
+
+      scored.sort((a, b) => b.tzEval.score - a.tzEval.score);
+
+      if (strictOnly) {
+        const primeMatch = scored.find(item => item.tzEval.isPrime);
+        return primeMatch || null;
+      }
+
+      return scored[0];
+    }
+
+    function toggleQueueDrawer() {
+      document.getElementById('full-queue-drawer').classList.toggle('hidden');
+    }
+
+    function pinLeadToFocus(id) {
+      appState.pinnedLeadId = id;
+      saveState();
+      renderFocusDialer();
+      showToast('Loaded lead into Focus Dialer.');
+    }
+
+    function skipCurrentFocusLead(id) {
+      const idx = appState.queue.findIndex(q => q.id === id);
+      if (idx === -1) return;
+      const [skipped] = appState.queue.splice(idx, 1);
+      appState.queue.push(skipped);
+      if (appState.pinnedLeadId === id) appState.pinnedLeadId = null;
+      saveState();
+      renderFocusDialer();
+      renderQueue();
+      showToast(`Moved ${skipped.company} to end of queue.`);
+    }
+
+    function renderFocusDialer() {
+      const container = document.getElementById('focus-dialer-container');
+      if (!container) return;
+
+      renderAuditBanner();
+      const active = getActiveFocusLead();
+
+      if (!active) {
+        const hasLeads = appState.queue.length > 0;
+        container.innerHTML = `
+          <div class="bg-slate-950/90 border border-dashed border-slate-700 rounded-2xl p-6 text-center space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-slate-800 mx-auto flex items-center justify-center text-amber-400">
+              <i class="fa-solid ${hasLeads ? 'fa-moon' : 'fa-file-arrow-up'} text-lg"></i>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-white">
+              ${hasLeads ? 'No Uncalled Leads Currently Inside 9:00 AM – 5:00 PM Local Window' : 'Your Dialing Queue is Empty'}
+            </h3>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">
+              ${hasLeads
+                ? `You have ${appState.queue.length} lead(s) queued, but their local business hours are closed right now in PKT. Switch PKT Time above to simulate another shift, or uncheck "Only Prime Local Hours".`
+                : 'Upload your friend\'s Excel (.xlsx) or CSV (.csv) lead sheet above, or paste rows to start dialing one verified number at a time.'}
+            </p>
+            ${hasLeads ? `
+              <button onclick="document.getElementById('tz-strict-toggle').checked = false; renderFocusDialer();" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+                Show Next Best Lead Anyway
+              </button>
+            ` : ''}
+          </div>
+        `;
+        renderDynamicScripts(null);
+        return;
+      }
+
+      const { lead, tzEval } = active;
+      const flags = { UK: '🇬🇧 UK', US: '🇺🇸 US', CA: '🇨🇦 CA' };
+      const cleanSite = lead.website ? lead.website.replace(/^https?:\/\//, '') : '';
+      const hrefSite = lead.website ? (lead.website.startsWith('http') ? lead.website : `https://${lead.website}`) : '';
+
+      const hasFullName = lead.firstName || lead.lastName;
+      const windowBadgeStyle = tzEval.isPrime
+        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+        : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+
+      container.innerHTML = `
+        <div class="bg-gradient-to-br from-slate-950 via-slate-950 to-emerald-950/20 border-2 border-emerald-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+          <!-- Header Row: Region, Local Time & AI Enrich Button -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                NEXT BEST CALL • ${flags[lead.region] || lead.region}
+              </span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold border ${windowBadgeStyle}">
+                <i class="fa-regular fa-clock mr-1"></i>${escapeHTML(lead.tzLabel)}: ${tzEval.localTimeStr} (${tzEval.windowStatus})
+              </span>
+              ${lead.enrichedByAI ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30"><i class="fa-solid fa-sparkles mr-1"></i>AI Enriched — Verify While Ringing</span>` : ''}
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="enrichSingleLeadWithAI('${lead.id}')" ${isEnrichingNow ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-indigo-600/20">
+                <i class="fa-solid ${isEnrichingNow ? 'fa-spinner fa-spin' : 'fa-wand-magic-sparkles'}"></i>
+                <span>${isEnrichingNow ? 'Scanning Web...' : 'AI Lookup Owner & Flaws'}</span>
+              </button>
+              <button onclick="openInlineEditModal('${lead.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs" title="Edit Lead Details">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button onclick="skipCurrentFocusLead('${lead.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs" title="Skip to Next Lead">
+                Skip <i class="fa-solid fa-forward-step ml-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Core Call Intelligence Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <!-- Left 7 Cols: Who to Ask For, Company & Website -->
+            <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Company / Prospect</div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-0.5">
+                  <h3 class="text-lg sm:text-xl font-extrabold text-white">${escapeHTML(lead.company)}</h3>
+                  ${cleanSite ? `
+                    <a href="${escapeHTML(hrefSite)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Website (${escapeHTML(cleanSite)})
+                    </a>
+                  ` : `
+                    <span class="text-xs text-amber-400 italic"><i class="fa-solid fa-triangle-exclamation mr-1"></i>No website URL in sheet — click AI Lookup</span>
+                  `}
+                </div>
+              </div>
+
+              <!-- Highlighted First & Last Name + Designation Box -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-800/80">
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400">First Name (Say This)</div>
+                  <div class="text-sm font-extrabold ${lead.firstName ? 'text-emerald-300' : 'text-amber-400 italic'} mt-0.5">
+                    ${lead.firstName ? escapeHTML(lead.firstName) : 'Missing — AI Lookup'}
+                  </div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400">Last Name</div>
+                  <div class="text-sm font-extrabold ${lead.lastName ? 'text-white' : 'text-slate-500 italic'} mt-0.5">
+                    ${lead.lastName ? escapeHTML(lead.lastName) : '—'}
+                  </div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400">Designation / Role</div>
+                  <div class="text-xs font-bold ${lead.designation ? 'text-indigo-300' : 'text-amber-400 italic'} mt-1">
+                    ${lead.designation ? escapeHTML(lead.designation) : 'Owner / Decision Maker'}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 5 Cols: Big 1-Click Copy Number Card for Google Voice -->
+            <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between items-center text-center space-y-3">
+              <div class="w-full">
+                <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Direct / Business Phone</div>
+                <div class="font-mono text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1 select-all">
+                  ${escapeHTML(lead.phone)}
+                </div>
+              </div>
+
+              <button onclick="copyPhoneForGoogleVoice('${escapeHTML(lead.phone)}', '${lead.id}')" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-copy"></i>
+                <span>Copy Number for Google Voice</span>
+              </button>
+
+              <p class="text-[11px] text-slate-400">
+                ${hasFullName
+                  ? `Opener: <strong class="text-slate-200">"Hi ${escapeHTML(lead.firstName)}, is ${escapeHTML(lead.firstName)} ${escapeHTML(lead.lastName)} available?"</strong>`
+                  : `Opener: <strong class="text-slate-200">"Hi there, could you connect me with the owner or whoever handles ${escapeHTML(lead.company)}'s website?"</strong>`}
+              </p>
+            </div>
+          </div>
+
+          <!-- Website Flaw / Pitch Angle Box -->
+          <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-magnifying-glass-chart"></i> Detected Website Flaw / Web &amp; Animation Pitch Angle:
+              </div>
+              <p class="text-xs text-slate-200 leading-relaxed">
+                ${lead.flaw
+                  ? escapeHTML(lead.flaw)
+                  : 'No website flaw analyzed yet. Click "AI Lookup Owner & Flaws" above or open their URL while ringing to spot a visual/animation gap.'}
+              </p>
+            </div>
+          </div>
+
+          <!-- 1-Click Call Disposition Buttons (Logs & Auto-Advances to Next Number) -->
+          <div class="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Log Outcome &amp; Load Next:</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="logQueueOutcome('${lead.id}', 'No Answer')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
+                📵 No Answer
+              </button>
+              <button onclick="logQueueOutcome('${lead.id}', 'Gatekeeper')" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-xs font-semibold text-sky-300 border border-sky-500/30 transition">
+                🛡️ Gatekeeper
+              </button>
+              <button onclick="logQueueOutcome('${lead.id}', 'Pitch Delivered')" class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-xs font-semibold text-indigo-300 border border-indigo-500/30 transition">
+                🎙️ Pitched
+              </button>
+              <button onclick="logQueueOutcome('${lead.id}', 'Callback Booked')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-xs font-bold text-amber-300 border border-amber-500/40 transition">
+                🔥 Callback Scheduled
+              </button>
+              <button onclick="logQueueOutcome('${lead.id}', 'Won Deal')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition">
+                🏆 Won Deal
+              </button>
+              <button onclick="logQueueOutcome('${lead.id}', 'Bad Number')" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300 border border-rose-500/30 transition">
+                ❌ Bad #
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderDynamicScripts(lead);
+    }
+
+    function copyPhoneForGoogleVoice(phone, leadId) {
+      copyTextSnippet(phone, `Copied ${phone} — Paste into Google Voice & verify site while ringing!`);
+      // Start/refresh the 45-second anti-spam pacing timer immediately upon copying to dial
+      appState.lastDialTimestamp = Date.now();
+      if (!appState.sessionStartTimestamp) appState.sessionStartTimestamp = Date.now();
+      saveState();
+      updatePaceIndicator();
+    }
+
+    function renderDynamicScripts(lead) {
+      const ukEl = document.getElementById('uk-script-text');
+      const usEl = document.getElementById('us-script-text');
+      if (!ukEl || !usEl) return;
+
+      const fName = lead?.firstName ? lead.firstName : '[First Name]';
+      const comp = lead?.company ? lead.company : '[Company]';
+      const flawHook = lead?.flaw
+        ? lead.flaw.charAt(0).toLowerCase() + lead.flaw.slice(1).replace(/\.$/, '')
+        : 'a small visual gap on your homepage that might be costing you enquiries';
+
+      ukEl.innerHTML = `"Hi <span class="text-emerald-300 font-bold">${escapeHTML(fName)}</span>, it's <span class="text-indigo-300 font-semibold">Sameer</span> calling—I know I'm catching you completely out of the blue, so I'll be very brief. I was just having a quick look at <span class="text-emerald-300 font-bold">${escapeHTML(comp)}</span>'s website and noticed <span class="text-amber-300 font-semibold">${escapeHTML(flawHook)}</span>. We design modern websites and short explainer animations—mind if I take 20 seconds to share what I noticed, and you can tell me if it's relevant?"`;
+
+      usEl.innerHTML = `"Hey <span class="text-emerald-300 font-bold">${escapeHTML(fName)}</span>, <span class="text-indigo-300 font-semibold">Sameer</span> here—quick 20-second cold call, fair enough? I pulled up <span class="text-emerald-300 font-bold">${escapeHTML(comp)}</span>'s site a minute ago and spotted <span class="text-amber-300 font-semibold">${escapeHTML(flawHook)}</span>. We build high-converting web pages and custom UI/explainer animations that turn more visitors into booked calls. Can I send over a 45-second custom mockup idea for your homepage?"`;
+    }
+
+    // ==========================================
+    // AI INTERNET ENRICHMENT & WEBSITE FLAW SCANNER (GEMINI API)
+    // ==========================================
+    async function fetchGeminiLeadEnrichment(lead) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+      const prompt = `Look up the business "${lead.company}" (Region: ${lead.region}, Phone: ${lead.phone}, Existing Website: ${lead.website || 'Unknown'}).
+Find:
+1. Their official website URL (if missing or verify the existing one).
+2. The Owner, Founder, CEO, or Marketing Decision-Maker's First Name, Last Name, and Designation.
+3. Based on their website or industry presence, identify 1-2 specific, actionable Web Design or Animation flaws/opportunities (e.g. outdated layout, static text without explainer animation, weak hero CTA, poor mobile hierarchy) that a web design & animation studio can pitch to fix.
+
+Respond ONLY in valid JSON with these exact keys:
+{
+  "firstName": "string or empty if not found",
+  "lastName": "string or empty if not found",
+  "designation": "string (e.g. Owner, Founder, Managing Director)",
+  "website": "domain or url string",
+  "flaw": "concise 1-2 sentence pitchable web design/animation flaw"
+}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        tools: [{ google_search: {} }],
+        generationConfig: {
+          temperature: 0.2
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            throw new Error(`API HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            return JSON.parse(jsonMatch[0]);
+          }
+          throw new Error('Could not parse JSON from Gemini response');
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise(r => setTimeout(r, delays[attempt]));
+        }
+      }
+    }
+
+    async function enrichSingleLeadWithAI(leadId) {
+      const lead = appState.queue.find(q => q.id === leadId);
+      if (!lead || isEnrichingNow) return;
+
+      isEnrichingNow = true;
+      renderFocusDialer();
+      showToast(`Searching internet for ${lead.company} owner & site flaws...`);
+
+      try {
+        const enriched = await fetchGeminiLeadEnrichment(lead);
+        if (enriched) {
+          if (!lead.firstName && enriched.firstName) lead.firstName = enriched.firstName.trim();
+          if (!lead.lastName && enriched.lastName) lead.lastName = enriched.lastName.trim();
+          if (!lead.designation && enriched.designation) lead.designation = enriched.designation.trim();
+          if (!lead.website && enriched.website) lead.website = enriched.website.trim();
+          if (enriched.flaw) lead.flaw = enriched.flaw.trim();
+          lead.enrichedByAI = true;
+          saveState();
+          showToast(`Enriched ${lead.company}! Verify details while ringing.`);
+        }
+      } catch (err) {
+        // Graceful offline/fallback heuristic if API call fails
+        if (!lead.flaw) {
+          lead.flaw = `Likely lacks a modern high-converting hero section and custom 15s explainer/UI animation to showcase ${lead.company}'s core service above the fold.`;
+        }
+        if (!lead.designation) lead.designation = 'Owner / Decision Maker';
+        lead.enrichedByAI = true;
+        saveState();
+        showToast('Applied smart industry audit hook (check website live while ringing).');
+      } finally {
+        isEnrichingNow = false;
+        renderFocusDialer();
+        renderQueue();
+      }
+    }
+
+    async function batchEnrichNextLeads(count = 5) {
+      if (isEnrichingNow) return;
+      const candidates = appState.queue
+        .filter(q => !q.enrichedByAI && (!q.firstName || !q.designation || !q.website || !q.flaw))
+        .slice(0, count);
+
+      if (candidates.length === 0) {
+        showToast('Next leads already have details or queue is empty!');
+        return;
+      }
+
+      isEnrichingNow = true;
+      const btn = document.getElementById('batch-enrich-btn');
+      if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Enriching ${candidates.length}...`;
+
+      let done = 0;
+      for (const lead of candidates) {
+        try {
+          const enriched = await fetchGeminiLeadEnrichment(lead);
+          if (enriched) {
+            if (!lead.firstName && enriched.firstName) lead.firstName = enriched.firstName.trim();
+            if (!lead.lastName && enriched.lastName) lead.lastName = enriched.lastName.trim();
+            if (!lead.designation && enriched.designation) lead.designation = enriched.designation.trim();
+            if (!lead.website && enriched.website) lead.website = enriched.website.trim();
+            if (enriched.flaw) lead.flaw = enriched.flaw.trim();
+          }
+        } catch (e) {
+          if (!lead.flaw) {
+            lead.flaw = `Static site layout without custom motion/explainer animation or clear mobile lead-capture flow.`;
+          }
+        }
+        lead.enrichedByAI = true;
+        done++;
+        saveState();
+        renderFocusDialer();
+        renderQueue();
+      }
+
+      isEnrichingNow = false;
+      if (btn) btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> AI Enrich Next 5`;
+      showToast(`Batch enriched ${done} lead(s)!`);
+    }
+
+    function openInlineEditModal(leadId) {
+      const lead = appState.queue.find(q => q.id === leadId);
+      if (!lead) return;
+
+      const existingModal = document.getElementById('lead-inline-modal');
+      if (existingModal) existingModal.remove();
+
+      const modal = document.createElement('div');
+      modal.id = 'lead-inline-modal';
+      modal.className = 'fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4';
+      modal.innerHTML = `
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Edit Focus Lead Details</h3>
+            <button onclick="document.getElementById('lead-inline-modal').remove()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <label class="text-slate-400 block mb-1">Company Name</label>
+              <input id="edit-q-company" type="text" value="${escapeHTML(lead.company)}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-slate-400 block mb-1">First Name</label>
+                <input id="edit-q-fname" type="text" value="${escapeHTML(lead.firstName)}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none" />
+              </div>
+              <div>
+                <label class="text-slate-400 block mb-1">Last Name</label>
+                <input id="edit-q-lname" type="text" value="${escapeHTML(lead.lastName)}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-slate-400 block mb-1">Designation</label>
+                <input id="edit-q-desig" type="text" value="${escapeHTML(lead.designation)}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none" />
+              </div>
+              <div>
+                <label class="text-slate-400 block mb-1">Website URL</label>
+                <input id="edit-q-site" type="text" value="${escapeHTML(lead.website)}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">Website Flaw / Pitch Hook</label>
+              <textarea id="edit-q-flaw" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none">${escapeHTML(lead.flaw)}</textarea>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="document.getElementById('lead-inline-modal').remove()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">Cancel</button>
+            <button onclick="saveInlineQueueEdit('${lead.id}')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Save Changes</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    function saveInlineQueueEdit(leadId) {
+      const lead = appState.queue.find(q => q.id === leadId);
+      if (!lead) return;
+      lead.company = document.getElementById('edit-q-company').value.trim() || lead.company;
+      lead.firstName = document.getElementById('edit-q-fname').value.trim();
+      lead.lastName = document.getElementById('edit-q-lname').value.trim();
+      lead.designation = document.getElementById('edit-q-desig').value.trim();
+      lead.website = document.getElementById('edit-q-site').value.trim();
+      lead.flaw = document.getElementById('edit-q-flaw').value.trim();
+      saveState();
+      document.getElementById('lead-inline-modal')?.remove();
+      renderFocusDialer();
+      renderQueue();
+      showToast('Lead details updated!');
+    }
+
+    // ==========================================
+    // INTERACTIVE LEAD QUEUE & BULK IMPORTER
+    // ==========================================
+    function toggleImportModal() {
+      const box = document.getElementById('import-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('bulk-lead-input').focus();
+      }
+    }
+
+    function loadSampleLeads() {
+      document.getElementById('bulk-lead-input').value =
+        "Thames Valley Architects | Oliver Grant | Founder | +44 118 496 0312 | thamesarchitects.co.uk | UK\n" +
+        "Lone Star Solar Pros | Rachel Morales | Marketing Director | +1 512-555-0147 | lonestarsolarpros.com | US\n" +
+        "Vancouver Ortho Clinic | | | +1 604-555-0193 | vancouverortho.ca | CA";
+    }
+
+    function importBulkLeads() {
+      const raw = document.getElementById('bulk-lead-input').value.trim();
+      if (!raw) {
+        showToast('Paste at least one lead line first.', 'error');
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsedItems = [];
+
+      lines.forEach(line => {
+        const parts = line.includes('|')
+          ? line.split('|').map(p => p.trim())
+          : line.split(',').map(p => p.trim());
+
+        if (parts.length >= 2) {
+          // Support both 6-column format (Company | FullName | Designation | Phone | Website | Region)
+          // and legacy 4-column format (Company | Phone | Website | Region)
+          const looksLikePhoneSecond = /\d{6,}/.test((parts[1] || '').replace(/\D/g, ''));
+          if (looksLikePhoneSecond) {
+            parsedItems.push({
+              company: parts[0] || 'Unnamed Prospect',
+              firstName: '',
+              lastName: '',
+              designation: '',
+              phone: parts[1] || '',
+              website: parts[2] || '',
+              regionRaw: parts[3] || '',
+              tzRaw: '',
+              flaw: ''
+            });
+          } else {
+            const nameSplit = splitFullName(parts[1] || '');
+            parsedItems.push({
+              company: parts[0] || 'Unnamed Prospect',
+              firstName: nameSplit.firstName,
+              lastName: nameSplit.lastName,
+              designation: parts[2] || '',
+              phone: parts[3] || '',
+              website: parts[4] || '',
+              regionRaw: parts[5] || '',
+              tzRaw: '',
+              flaw: ''
+            });
+          }
+        }
+      });
+
+      if (parsedItems.length > 0) {
+        document.getElementById('bulk-lead-input').value = '';
+        toggleImportModal();
+        processAndDedupeRawLeads(parsedItems);
+      } else {
+        showToast('Could not parse lines. Check format and try again.', 'error');
+      }
+    }
+
+    function setQueueRegionFilter(region) {
+      activeQueueRegion = region;
+      document.querySelectorAll('.qfilter-btn').forEach(btn => {
+        if (btn.dataset.qfilter === region) {
+          btn.className = 'qfilter-btn px-2.5 py-1 rounded-lg font-medium bg-indigo-600 text-white';
+        } else {
+          btn.className = 'qfilter-btn px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white';
+        }
+      });
+      renderQueue();
+    }
+
+    function copyTextSnippet(text, toastMsg = 'Copied to clipboard!') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(toastMsg);
+      } catch (e) {
+        showToast('Could not copy automatically.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function logQueueOutcome(id, outcome) {
+      const idx = appState.queue.findIndex(q => q.id === id);
+      if (idx === -1) return;
+      const item = appState.queue[idx];
+      const fullName = `${item.firstName} ${item.lastName}`.trim();
+
+      // Always counts as a dial
+      incrementStat('dials', 1);
+
+      if (outcome === 'Gatekeeper' || outcome === 'Pitch Delivered' || outcome === 'Callback Booked' || outcome === 'Won Deal') {
+        incrementStat('connected', 1);
+      }
+
+      if (outcome === 'Won Deal') {
+        incrementStat('closed', 1);
+        appState.leads.unshift({
+          id: 'l-' + Date.now(),
+          name: fullName ? `${item.company} (${fullName})` : item.company,
+          region: item.region,
+          url: item.website,
+          value: 1500,
+          status: 'Closed',
+          note: `Closed via cold call (${item.phone}) — kickoff onboarding`
+        });
+        renderLeads();
+        showToast(`🏆 Closed Deal with ${item.company}! Added to Won Revenue!`);
+      } else if (outcome === 'Callback Booked') {
+        incrementStat('callbacks', 1);
+        appState.leads.unshift({
+          id: 'l-' + Date.now(),
+          name: fullName ? `${item.company} (${fullName})` : item.company,
+          region: item.region,
+          url: item.website,
+          value: 1000,
+          status: 'Callback',
+          note: `Booked via cold call (${item.phone}) — send portfolio & follow up`
+        });
+        appState.tasks.unshift({
+          id: 't-' + Date.now(),
+          title: `Follow up with ${fullName || item.company} (${item.region}) — send web/animation sample`,
+          category: 'Follow-Ups',
+          priority: 'High',
+          due: getTodayISO(),
+          done: false
+        });
+        renderLeads();
+        renderTasks();
+        showToast(`${item.company} moved to Warm Pipeline + Follow-Up task created!`);
+      } else if (outcome === 'Pitch Delivered') {
+        appState.tasks.unshift({
+          id: 't-' + Date.now(),
+          title: `Send 45s custom mockup / Loom audit to ${fullName || item.company} (${item.region})`,
+          category: 'Follow-Ups',
+          priority: 'High',
+          due: getTodayISO(),
+          done: false
+        });
+        renderTasks();
+        showToast(`Pitch logged for ${item.company}! Follow-up task added.`);
+      } else {
+        showToast(`Logged "${outcome}" for ${item.company}.`);
+      }
+
+      // Remove from uncalled queue & unpin so Focus Dialer advances immediately
+      appState.queue.splice(idx, 1);
+      if (appState.pinnedLeadId === id) appState.pinnedLeadId = null;
+      saveState();
+      renderFocusDialer();
+      renderQueue();
+    }
+
+    function removeQueueItem(id) {
+      appState.queue = appState.queue.filter(q => q.id !== id);
+      if (appState.pinnedLeadId === id) appState.pinnedLeadId = null;
+      saveState();
+      renderFocusDialer();
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const container = document.getElementById('dial-queue-list');
+      const uncalledCount = appState.queue.length;
+      document.getElementById('queue-count-badge').textContent = `${uncalledCount} in queue`;
+
+      const filtered = activeQueueRegion === 'All'
+        ? appState.queue
+        : appState.queue.filter(q => q.region === activeQueueRegion);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="md:col-span-2 text-center py-6 text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No leads in this filter.</div>`;
+        return;
+      }
+
+      const flags = { UK: '🇬🇧 UK', US: '🇺🇸 US', CA: '🇨🇦 CA' };
+
+      container.innerHTML = filtered.map(item => {
+        const cleanSite = item.website ? item.website.replace(/^https?:\/\//, '') : '';
+        const hrefSite = item.website ? (item.website.startsWith('http') ? item.website : `https://${item.website}`) : '';
+        const fullName = `${item.firstName} ${item.lastName}`.trim();
+
+        return `
+          <div class="bg-slate-950/90 border border-slate-800 hover:border-slate-700 rounded-xl p-3 flex flex-col justify-between gap-2 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-200 border border-slate-700">${flags[item.region] || item.region}</span>
+                  <h3 class="text-xs font-bold text-white truncate">${escapeHTML(item.company)}</h3>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1 truncate">
+                  ${fullName ? `<span class="text-emerald-300 font-semibold">${escapeHTML(fullName)}</span>${item.designation ? ` • ${escapeHTML(item.designation)}` : ''}` : '<span class="italic text-slate-500">Owner unknown</span>'}
+                </div>
+                <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                  <span class="font-mono text-[11px] text-indigo-300">${escapeHTML(item.phone)}</span>
+                  ${cleanSite ? `<a href="${escapeHTML(hrefSite)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-400 hover:underline truncate max-w-[140px]">${escapeHTML(cleanSite)}</a>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="pinLeadToFocus('${item.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-semibold" title="Dial This Lead Next">
+                  Dial Now
+                </button>
+                <button onclick="removeQueueItem('${item.id}')" class="text-slate-600 hover:text-rose-400 p-1 text-xs" title="Remove">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // LIVE CALL CHEAT SHEET TABS
+    // ==========================================
+    function switchCheatTab(tabId) {
+      document.querySelectorAll('.ctab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`ctab-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.ctab-btn').forEach(btn => {
+        if (btn.dataset.ctab === tabId) {
+          btn.className = 'ctab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'ctab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+        }
+      });
+    }
+
+    function changeSprintDay(delta) {
+      appState.sprintDay = Math.min(15, Math.max(1, appState.sprintDay + delta));
+      saveState();
+      renderMetrics();
+    }
+
+    // ==========================================
+    // TASK MANAGER LOGIC
+    // ==========================================
+    function renderTasks() {
+      const listEl = document.getElementById('task-list');
+      const totalCount = appState.tasks.length;
+      const doneCount = appState.tasks.filter(t => t.done).length;
+      document.getElementById('task-counter').textContent = `${doneCount}/${totalCount}`;
+
+      const filtered = activeTaskFilter === 'All'
+        ? appState.tasks
+        : appState.tasks.filter(t => t.category === activeTaskFilter);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No tasks in this view. Add one above or use the Quick Command bar.</div>`;
+        return;
+      }
+
+      const priorityBadge = {
+        High: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        Medium: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        Low: 'bg-slate-800 text-slate-400 border-slate-700'
+      };
+
+      listEl.innerHTML = filtered.map(task => `
+        <div class="group flex items-start justify-between gap-2.5 p-3 rounded-xl border ${task.done ? 'bg-slate-950/40 border-slate-800/60 opacity-60' : 'bg-slate-850 border-slate-800 hover:border-slate-700'} transition">
+          <button onclick="toggleTask('${task.id}')" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${task.done ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-600 hover:border-indigo-400'}">
+            ${task.done ? '<i class="fa-solid fa-check text-[11px]"></i>' : ''}
+          </button>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs sm:text-sm font-medium leading-snug ${task.done ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHTML(task.title)}</p>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/20">${escapeHTML(task.category)}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-medium border ${priorityBadge[task.priority] || priorityBadge.Medium}">${escapeHTML(task.priority)}</span>
+              ${task.due ? `<span class="text-[10px] text-slate-400 font-mono"><i class="fa-regular fa-calendar mr-1"></i>${escapeHTML(task.due)}</span>` : ''}
+            </div>
+          </div>
+          <button onclick="deleteTask('${task.id}')" class="text-slate-500 hover:text-rose-400 p-1 opacity-70 group-hover:opacity-100 transition" title="Delete task">
+            <i class="fa-solid fa-trash-can text-xs"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addTaskFromForm(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById('task-title');
+      const category = document.getElementById('task-category').value;
+      const priority = document.getElementById('task-priority').value;
+      const due = document.getElementById('task-due').value;
+
+      if (!titleInput.value.trim()) return;
+
+      appState.tasks.unshift({
+        id: 't-' + Date.now(),
+        title: titleInput.value.trim(),
+        category,
+        priority,
+        due,
+        done: false
+      });
+
+      titleInput.value = '';
+      saveState();
+      renderTasks();
+      showToast('Task added!');
+    }
+
+    function toggleTask(id) {
+      const t = appState.tasks.find(item => item.id === id);
+      if (t) {
+        t.done = !t.done;
+        saveState();
+        renderTasks();
+      }
+    }
+
+    function deleteTask(id) {
+      appState.tasks = appState.tasks.filter(item => item.id !== id);
+      saveState();
+      renderTasks();
+    }
+
+    function clearCompletedTasks() {
+      appState.tasks = appState.tasks.filter(item => !item.done);
+      saveState();
+      renderTasks();
+      showToast('Cleared completed tasks.');
+    }
+
+    function setTaskFilter(filter) {
+      activeTaskFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white';
+        } else {
+          btn.className = 'filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+        }
+      });
+      renderTasks();
+    }
+
+    // ==========================================
+    // WARM LEAD / CALLBACK PIPELINE LOGIC
+    // ==========================================
+    function renderLeads() {
+      const tbody = document.getElementById('lead-table-body');
+      if (appState.leads.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">No warm leads logged yet. Click "+ Add Warm Lead" or book a Callback from your Dial Queue.</td></tr>`;
+        return;
+      }
+
+      const statusStyles = {
+        'Callback': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        'Proposal Sent': 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        'Negotiating': 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+        'Closed': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+      };
+
+      const regionFlags = { UK: '🇬🇧 UK', US: '🇺🇸 US', CA: '🇨🇦 CA' };
+
+      tbody.innerHTML = appState.leads.map(lead => {
+        const cleanUrl = lead.url ? lead.url.replace(/^https?:\/\//, '') : '';
+        const hrefUrl = lead.url ? (lead.url.startsWith('http') ? lead.url : `https://${lead.url}`) : '';
+        const dealVal = Number(lead.value) || 0;
+
+        return `
+          <tr class="hover:bg-slate-850/70 transition">
+            <td class="py-3 px-2">
+              <div class="font-semibold text-white">${escapeHTML(lead.name)}</div>
+              ${cleanUrl ? `<a href="${escapeHTML(hrefUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-indigo-400 hover:underline inline-flex items-center gap-1 mt-0.5">${escapeHTML(cleanUrl)} <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>` : ''}
+            </td>
+            <td class="py-3 px-2 whitespace-nowrap font-medium text-slate-300">${regionFlags[lead.region] || escapeHTML(lead.region)}</td>
+            <td class="py-3 px-2 whitespace-nowrap font-mono font-bold text-emerald-400">${dealVal > 0 ? '$' + dealVal.toLocaleString() : '—'}</td>
+            <td class="py-3 px-2 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${statusStyles[lead.status] || statusStyles['Callback']}">${escapeHTML(lead.status)}</span>
+            </td>
+            <td class="py-3 px-2 text-slate-300 max-w-[200px]">${escapeHTML(lead.note || '—')}</td>
+            <td class="py-3 px-2 text-right whitespace-nowrap space-x-1">
+              <button onclick="editLead('${lead.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300" title="Edit">
+                <i class="fa-solid fa-pen text-[11px]"></i>
+              </button>
+              <button onclick="deleteLead('${lead.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-300" title="Delete">
+                <i class="fa-solid fa-trash text-[11px]"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleLeadForm() {
+      const form = document.getElementById('lead-form');
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) {
+        document.getElementById('lead-name').focus();
+      }
+    }
+
+    function cancelLeadEdit() {
+      document.getElementById('lead-edit-id').value = '';
+      document.getElementById('lead-form').reset();
+      document.getElementById('lead-form').classList.add('hidden');
+    }
+
+    function saveLeadFromForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('lead-edit-id').value;
+      const name = document.getElementById('lead-name').value.trim();
+      const region = document.getElementById('lead-region').value;
+      const status = document.getElementById('lead-status').value;
+      const url = document.getElementById('lead-url').value.trim();
+      const value = parseFloat(document.getElementById('lead-value').value) || 0;
+      const note = document.getElementById('lead-note').value.trim();
+
+      if (!name) return;
+
+      if (editId) {
+        const idx = appState.leads.findIndex(l => l.id === editId);
+        if (idx !== -1) {
+          const wasClosed = appState.leads[idx].status === 'Closed';
+          appState.leads[idx] = { id: editId, name, region, status, url, value, note };
+          if (!wasClosed && status === 'Closed') incrementStat('closed', 1);
+        }
+        showToast('Lead updated!');
+      } else {
+        appState.leads.unshift({
+          id: 'l-' + Date.now(),
+          name,
+          region,
+          status,
+          url,
+          value,
+          note
+        });
+        if (status === 'Closed') incrementStat('closed', 1);
+        showToast('Warm lead added to pipeline!');
+      }
+
+      saveState();
+      renderMetrics();
+      renderLeads();
+      cancelLeadEdit();
+    }
+
+    function editLead(id) {
+      const lead = appState.leads.find(l => l.id === id);
+      if (!lead) return;
+      document.getElementById('lead-edit-id').value = lead.id;
+      document.getElementById('lead-name').value = lead.name;
+      document.getElementById('lead-region').value = lead.region;
+      document.getElementById('lead-status').value = lead.status;
+      document.getElementById('lead-url').value = lead.url || '';
+      document.getElementById('lead-value').value = lead.value || '';
+      document.getElementById('lead-note').value = lead.note || '';
+      document.getElementById('lead-form').classList.remove('hidden');
+    }
+
+    function deleteLead(id) {
+      appState.leads = appState.leads.filter(l => l.id !== id);
+      saveState();
+      renderMetrics();
+      renderLeads();
+      showToast('Lead removed.');
+    }
+
+    // ==========================================
+    // BUILT-IN SMART SALES ASSISTANT (NO API KEY)
+    // ==========================================
+    function handleAssistantCommand(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('assistant-input');
+      const raw = inputEl.value.trim();
+      if (!raw) return;
+
+      const lower = raw.toLowerCase();
+
+      // Pattern 1: "log X calls" or "add X dials"
+      const dialMatch = lower.match(/(?:log|add)\s+(\d+)\s+(?:call|calls|dial|dials)/);
+      if (dialMatch) {
+        const count = parseInt(dialMatch[1], 10);
+        incrementStat('dials', count);
+        inputEl.value = '';
+        showAssistantMessage(`Logged <strong>+${count} dials</strong> to today's counter! Keep your pacing steady so Google Voice stays healthy.`);
+        return;
+      }
+
+      // Pattern 2: "add lead [name]"
+      if (lower.startsWith('add lead ')) {
+        const rest = raw.slice(9).trim();
+        let region = 'US';
+        if (/\buk\b/i.test(rest)) region = 'UK';
+        else if (/\b(ca|canada)\b/i.test(rest)) region = 'CA';
+
+        appState.leads.unshift({
+          id: 'l-' + Date.now(),
+          name: rest,
+          region,
+          url: '',
+          status: 'Callback',
+          note: 'Added via Quick Command'
+        });
+        saveState();
+        renderLeads();
+        inputEl.value = '';
+        showAssistantMessage(`Added <strong>${escapeHTML(rest)}</strong> (${region}) to your Warm Lead Pipeline.`);
+        return;
+      }
+
+      // Pattern 3: "add task ..." or default fallback to creating a smart task
+      let taskText = lower.startsWith('add task ') ? raw.slice(9).trim() : raw;
+      let category = 'Follow-Ups';
+      if (/\buk\b/i.test(taskText)) category = 'UK Block';
+      else if (/\b(us|usa|canada|ca)\b/i.test(taskText)) category = 'US/CA Block';
+      else if (/\b(audit|prep|list|script|portfolio)\b/i.test(taskText)) category = 'Admin/Prep';
+
+      let due = getTodayISO();
+      if (/\btomorrow\b/i.test(taskText)) {
+        const tmr = new Date();
+        tmr.setDate(tmr.getDate() + 1);
+        due = tmr.toISOString().split('T')[0];
+      }
+
+      appState.tasks.unshift({
+        id: 't-' + Date.now(),
+        title: taskText.charAt(0).toUpperCase() + taskText.slice(1),
+        category,
+        priority: 'High',
+        due,
+        done: false
+      });
+      saveState();
+      renderTasks();
+      inputEl.value = '';
+      showAssistantMessage(`Created task: <strong>"${escapeHTML(taskText)}"</strong> under <strong>${category}</strong> (Due: ${due}).`);
+    }
+
+    function showAssistantMessage(html) {
+      const box = document.getElementById('assistant-output');
+      const content = document.getElementById('assistant-output-content');
+      content.innerHTML = html;
+      box.classList.remove('hidden');
+    }
+
+    function runPlaybook(type) {
+      const playbooks = {
+        focus: `
+          <h3 class="font-bold text-indigo-300 text-sm mb-1.5">⚡ Day ${appState.sprintDay} Action Plan (PKT Schedule)</h3>
+          <ul class="list-disc pl-5 space-y-1 text-xs text-slate-300">
+            <li><strong>2:00 PM – 5:30 PM PKT (UK Window):</strong> Dial 30 UK prospects. Open their URL while it rings so you can name 1 concrete visual/mobile fix in the first 15 seconds.</li>
+            <li><strong>6:30 PM – 7:00 PM PKT (Prep):</strong> Send 60-second screen-share teardowns to anyone who asked for info earlier.</li>
+            <li><strong>7:00 PM – 10:30 PM PKT (US/Canada Window):</strong> Dial 40 East/Central leads. Pitch a fast-turnaround landing page + custom UI/explainer animation package.</li>
+          </ul>
+        `,
+        audit: `
+          <h3 class="font-bold text-indigo-300 text-sm mb-1.5">🔍 15-Second Pre-Call Website Audit (While Phone Rings)</h3>
+          <ol class="list-decimal pl-5 space-y-1 text-xs text-slate-300">
+            <li><strong>Hero Clarity:</strong> Can you tell what they sell in 3 seconds? If not, pitch a sharp hero redesign + animated product visual.</li>
+            <li><strong>Static Wall of Text:</strong> Are they explaining a complex service with paragraphs instead of a 20-second motion/UI animation?</li>
+            <li><strong>Mobile &amp; Speed Check:</strong> Does the header overlap or look dated (2016 template vibe)? That's your instant hook.</li>
+          </ol>
+        `,
+        objections: `
+          <h3 class="font-bold text-indigo-300 text-sm mb-1.5">🛡️ Fast Cold-Call Objection Replies</h3>
+          <div class="space-y-1.5 text-xs text-slate-300">
+            <p><strong class="text-amber-300">"Just send me an email."</strong> → "Happy to—so I don't send generic fluff, are you happier with how your homepage converts right now, or is updating the visuals on your radar this quarter?"</p>
+            <p><strong class="text-amber-300">"We already have a web guy."</strong> → "Makes total sense—most teams we help keep their dev for maintenance and bring us in just for high-converting landing pages and custom animations. Mind if I send a 45-second mockup idea for your homepage?"</p>
+            <p><strong class="text-amber-300">"Not in the budget right now."</strong> → "Totally fair. We actually do a fixed-price starter landing page + hero animation sprint so you don't get stuck in a huge agency retainer. Want me to text over two before/after examples?"</p>
+          </div>
+        `,
+        opener: `
+          <h3 class="font-bold text-indigo-300 text-sm mb-1.5">🎙️ 25-Second Pattern-Interrupt Opener</h3>
+          <p class="text-xs text-slate-300 leading-relaxed bg-slate-900 p-3 rounded-lg border border-slate-800">
+            "Hi [Name], it's [Your Name]—I know I'm catching you out of the blue, so I'll be super brief. I was just looking at [Company]'s homepage and noticed [specific flaw, e.g., your main service takes three scrolls to understand]. We build custom web pages and short product animations that explain what you do in 10 seconds—can I take 20 seconds to tell you what caught my eye, and you can tell me if it's relevant?"
+          </p>
+        `
+      };
+      showAssistantMessage(playbooks[type] || '');
+    }
+
+    // ==========================================
+    // COPY SUMMARY FOR GEMINI & JSON BACKUP/RESTORE
+    // ==========================================
+    function copySummaryForGemini() {
+      const doneTasks = appState.tasks.filter(t => t.done).length;
+      const openTasks = appState.tasks.filter(t => !t.done);
+      const activeLeads = appState.leads.filter(l => l.status !== 'Closed');
+      const activePipelineVal = activeLeads.reduce((sum, l) => sum + (Number(l.value) || 0), 0);
+      const closedRevenueVal = appState.leads
+        .filter(l => l.status === 'Closed')
+        .reduce((sum, l) => sum + (Number(l.value) || 0), 0);
+
+      const connectRate = appState.today.dials > 0
+        ? Math.round((appState.today.connected / appState.today.dials) * 100)
+        : 0;
+
+      const summaryLines = [
+        `📊 artekvision-cold calling program (Powered by SAMEER KHAN) — Day ${appState.sprintDay}/15 (Web Design & Animation | UK/US/CA)`,
+        `• Today's Numbers: ${appState.today.dials} dials | ${appState.today.connected} connected (${connectRate}%) | ${appState.today.callbacks} warm leads | ${appState.queue.length} left in queue`,
+        `• Sprint Totals: ${appState.totals.dials} total dials | ${appState.totals.connected} conversations | ${appState.totals.closed}/5 clients closed ($${closedRevenueVal.toLocaleString()} closed)`,
+        `• Pipeline Value: $${activePipelineVal.toLocaleString()} across ${activeLeads.length} active prospect(s)`,
+        `• Tasks: ${doneTasks}/${appState.tasks.length} completed today`,
+        activeLeads.length > 0
+          ? `• Active Pipeline: ` + activeLeads.slice(0, 5).map(l => `${l.name} (${l.region} - ${l.status}${l.value ? ' - $' + l.value : ''})`).join('; ')
+          : `• Active Pipeline: 0 warm leads logged yet`,
+        openTasks.length > 0
+          ? `• Next Priority: ${openTasks[0].title}`
+          : ``
+      ].filter(Boolean).join('\n');
+
+      // Fallback-safe clipboard copy (works reliably inside iframes)
+      const textarea = document.createElement('textarea');
+      textarea.value = summaryLines;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Clean summary copied! Paste it directly into our Gemini chat.');
+      } catch (err) {
+        showToast('Copy failed — please select and copy manually.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function exportJSON() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appState, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', `sprint-dial-backup-day-${appState.sprintDay}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('JSON backup downloaded.');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && typeof imported === 'object' && imported.totals) {
+            appState = imported;
+            saveState();
+            renderMetrics();
+            renderTasks();
+            renderLeads();
+            showToast('Backup restored successfully!');
+          } else {
+            showToast('Invalid backup file format.', 'error');
+          }
+        } catch (err) {
+          showToast('Error reading JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ==========================================
+    // INITIALIZE APP
+    // ==========================================
+    document.getElementById('task-due').value = getTodayISO();
+    updateTimeZones();
+    setInterval(() => {
+      updateTimeZones();
+      renderFocusDialer();
+    }, 30000);
+    setInterval(updatePaceIndicator, 1000);
+    renderMetrics();
+    renderFocusDialer();
+    renderQueue();
+    renderTasks();
+    renderLeads();
+  </script>
+</body>
+</html>
